@@ -129,6 +129,11 @@ async function run() {
             res.send(result);
         });
 
+        /* ========== API: Make Admin ========== */
+        app.patch('/api/users/make-admin/:email', verifyToken, verifyAdmin, async (req, res) => {
+            const result = await usersCollection.updateOne({ email: req.params.email }, { $set: { role: "admin" } });
+            res.send(result);
+        });
 
 
 
