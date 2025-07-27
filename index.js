@@ -149,6 +149,14 @@ async function run() {
             res.send(result);
         });
 
+        // Donor: Get their own donation requests
+        app.get('/api/donations', verifyToken, async (req, res) => {
+            const email = req.user.email;
+            const query = { requesterEmail: email };
+            const donations = await donationsCollection.find(query).toArray();
+            res.send(donations);
+        });
+
 
 
 
