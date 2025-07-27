@@ -117,6 +117,12 @@ async function run() {
             res.send(result);
         });
 
+        /* ========== API: Unblock a User ========== */
+        app.patch('/api/users/unblock/:email', verifyToken, verifyAdmin, async (req, res) => {
+            const result = await usersCollection.updateOne({ email: req.params.email }, { $set: { status: "active" } });
+            res.send(result);
+        });
+
 
 
 
