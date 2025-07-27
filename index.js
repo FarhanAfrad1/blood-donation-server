@@ -157,6 +157,14 @@ async function run() {
             res.send(donations);
         });
 
+        // Donor or Volunteer: Update donation status (done, inprogress, canceled)
+        app.patch('/api/donations/:id/status', verifyToken, async (req, res) => {
+            const id = req.params.id;
+            const { status } = req.body;
+            const result = await donationsCollection.updateOne({ _id: new ObjectId(id) }, { $set: { status } });
+            res.send(result);
+        });
+
 
 
 
