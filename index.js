@@ -172,6 +172,12 @@ async function run() {
             res.send(result);
         });
 
+        // Admin/Volunteer: Get all donation requests
+        app.get('/api/all-donations', verifyToken, verifyAdmin, async (req, res) => {
+            const donations = await donationsCollection.find().toArray();
+            res.send(donations);
+        });
+
 
 
 
