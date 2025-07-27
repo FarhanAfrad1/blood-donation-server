@@ -105,6 +105,11 @@ async function run() {
             res.send(result);
         });
 
+        /* ========== API: Get All Users (Admin Only) ========== */
+        app.get('/api/users', verifyToken, verifyAdmin, async (req, res) => {
+            const users = await usersCollection.find().toArray();
+            res.send(users);
+        });
 
 
 
