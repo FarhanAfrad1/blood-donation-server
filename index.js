@@ -63,6 +63,15 @@ const verifyEmail = (req, res, next) => {
     }
     next();
 }
+// Admin role verification
+const verifyAdmin = async (req, res, next) => {
+    const requesterEmail = req.user.email;
+    const user = await client.db("bloodDonationDB").collection("users").findOne({ email: requesterEmail });
+    if (user?.role !== 'admin') {
+        return res.status(403).send({ message: "Forbidden: Admins only" });
+    }
+    next();
+};
 
 
 
@@ -80,106 +89,19 @@ const client = new MongoClient(uri, {
 
 async function run() {
     try {
-        // Connect the client to the server	(optional starting in v4.7)
-        // await client.connect();
-        const queriesCollection = client.db("product-recom").collection('queriesCollection');
-        const recommendationCollection = client.db("product-recom").collection('recommendationCollection')
 
+        const db = client.db("bloodDonationDB");
+        const usersCollection = db.collection("users");
+        const donationsCollection = db.collection("donationRequests");
+        const blogsCollection = db.collection("blogs");
+        const fundsCollection = db.collection("funds");
 
-        app.post('/queries', async (req, res) => {
-            const query = req.body;
-            const createdAt = new Date();
-            query.createdAt = createdAt;
-            const result = await queriesCollection.insertOne(query);
-            res.send(result)
-        })
-
-        app.get('/queries', async (req, res) => {
-            const searchText = req.query.search;
-
-            let query = {};
-            if (searchText) {
-                query = {
-                    name: { $regex: searchText, $options: 'i' }
-                };
-            }
-
-            const result = await queriesCollection
-                .find(query)
-                .sort({ createdAt: -1 })
-                .toArray();
-
-            res.send(result);
-        })
-
-        app.get('/userqueries', verifyToken, verifyEmail, async (req, res) => {
-            const email = req?.query?.email;
-            const query = {
-                userEmail: email
-            }
-            const result = await queriesCollection.find(query).sort({ createdAt: -1 }).toArray();
-            res.send(result);
-        })
-        app.get('/queries/:id', verifyToken, verifyEmail, async (req, res) => {
-            const id = req.params.id;
-            const cursor = { _id: new ObjectId(id) };
-            const result = await queriesCollection.findOne(cursor);
-            res.send(result);
-        })
-        app.delete('/queries/:id', verifyToken, verifyEmail, async (req, res) => {
-            const id = req.params.id;
-            const cursor = { _id: new ObjectId(id) };
-            const result = await queriesCollection.deleteOne(cursor);
-            res.send(result);
-        })
-        app.patch('/queries/:id', verifyToken, verifyEmail, async (req, res) => {
-            const id = req.params.id;
-            const query = { _id: new ObjectId(id) };
-            const updatedDoc = req.body;
-            const updatedQuery = {
-                $set: updatedDoc
-            }
-            const result = await queriesCollection.updateOne(query, updatedQuery);
-            res.send(result);
-        })
-
-        app.post('/recommendation', async (req, res) => {
-            const recommendedProduct = req.body;
-            const createdAt = new Date();
-            recommendedProduct.createdAt = createdAt;
-            const cursor = { _id: new ObjectId(recommendedProduct.queryId) };
-            const updateRecommendationCount = await queriesCollection.updateOne(cursor, { $inc: { recommendationCount: 1 } })
-            const result = await recommendationCollection.insertOne(recommendedProduct);
-            res.send(result);
-        })
-
-        app.get('/recommendation', verifyToken, verifyEmail, async (req, res) => {
-            const email = req.query?.email;
-            const cursor = { userEmail: email };
-            const result = await recommendationCollection.find(cursor).sort({ createdAt: -1 }).toArray();
-            res.send(result);
-        })
-        app.get('/personalrecommendation', verifyToken, verifyEmail, async (req, res) => {
-            const email = req.query?.email;
-            const cursor = { recommenderEmail: email };
-            const result = await recommendationCollection.find(cursor).sort({ createdAt: -1 }).toArray();
-            res.send(result);
-        })
-        app.delete('/recommendation/:id', verifyToken, verifyEmail, async (req, res) => {
-            const id = req.params.id;
-            const query = { _id: new ObjectId(id) };
-            const recommendedProduct = await recommendationCollection.findOne(query);
-            const cursor = { _id: new ObjectId(recommendedProduct.queryId) };
-            const updateRecommendationCount = await queriesCollection.updateOne(cursor, { $inc: { recommendationCount: -1 } })
-            const result = await recommendationCollection.deleteOne(query);
-            res.send(result);
-        })
-        app.get('/recommendations/:queryId', async (req, res) => {
-            const queryId = req.params.queryId;
-            const result = await recommendationCollection
-                .find({ queryId })
-                .sort({ createdAt: -1 })
-                .toArray();
+        // USER APIs
+        app.post('/api/register', async (req, res) => {
+            const user = req.body;
+            user.role = "donor";
+            user.status = "active";
+            const result = await usersCollection.insertOne(user);
             res.send(result);
         });
 
@@ -201,14 +123,11 @@ async function run() {
 
 
 
-
-
         // Send a ping to confirm a successful connection
-        // await client.db("admin").command({ ping: 1 });
-        // console.log("Pinged your deployment. You successfully connected to MongoDB!");
+        await client.db("admin").command({ ping: 1 });
+        console.log("Pinged your deployment. You successfully connected to MongoDB!");
     } finally {
-        // Ensures that the client will close when you finish/error
-        // await client.close();
+
     }
 }
 run().catch(console.dir);

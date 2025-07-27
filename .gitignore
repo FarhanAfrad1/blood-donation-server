@@ -1,4 +1,4 @@
 .env
 node_modules
-product-recommendation-firebase-token.json
+blood-donation-firebase-token.json
 .vercel
