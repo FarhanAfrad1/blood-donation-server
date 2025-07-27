@@ -166,6 +166,12 @@ async function run() {
         });
 
 
+        // Donor: Delete own donation request
+        app.delete('/api/donations/:id', verifyToken, async (req, res) => {
+            const result = await donationsCollection.deleteOne({ _id: new ObjectId(req.params.id) });
+            res.send(result);
+        });
+
 
 
 
