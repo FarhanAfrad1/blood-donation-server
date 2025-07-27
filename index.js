@@ -178,6 +178,16 @@ async function run() {
             res.send(donations);
         });
 
+        // ------------------ BLOG MANAGEMENT ------------------
+
+        // Admin: Create a new blog (default status: draft)
+        app.post('/api/blogs', verifyToken, verifyAdmin, async (req, res) => {
+            const blog = req.body;
+            blog.status = "draft";
+            const result = await blogsCollection.insertOne(blog);
+            res.send(result);
+        });
+
 
 
 
