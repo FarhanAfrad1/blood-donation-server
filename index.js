@@ -136,6 +136,20 @@ async function run() {
         });
 
 
+        // DONATION REQUEST APIs
+        app.post('/api/donations', verifyToken, async (req, res) => {
+            const email = req.user.email;
+            const user = await usersCollection.findOne({ email });
+            if (user?.status !== 'active') {
+                return res.status(403).send({ message: 'Blocked users cannot create donation requests' });
+            }
+            const donation = req.body;
+            donation.status = "pending";
+            const result = await donationsCollection.insertOne(donation);
+            res.send(result);
+        });
+
+
 
 
 
