@@ -123,6 +123,11 @@ async function run() {
             res.send(result);
         });
 
+        /* ========== API: Make Volunteer ========== */
+        app.patch('/api/users/make-volunteer/:email', verifyToken, verifyAdmin, async (req, res) => {
+            const result = await usersCollection.updateOne({ email: req.params.email }, { $set: { role: "volunteer" } });
+            res.send(result);
+        });
 
 
 
