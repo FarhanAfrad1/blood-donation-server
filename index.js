@@ -111,6 +111,12 @@ async function run() {
             res.send(users);
         });
 
+        /* ========== API: Block a User ========== */
+        app.patch('/api/users/block/:email', verifyToken, verifyAdmin, async (req, res) => {
+            const result = await usersCollection.updateOne({ email: req.params.email }, { $set: { status: "blocked" } });
+            res.send(result);
+        });
+
 
 
 
