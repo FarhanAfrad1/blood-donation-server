@@ -188,6 +188,46 @@ async function run() {
             res.send(result);
         });
 
+        // Admin: Publish a blog
+        app.patch('/api/blogs/:id/publish', verifyToken, verifyAdmin, async (req, res) => {
+            const result = await blogsCollection.updateOne({ _id: new ObjectId(req.params.id) }, { $set: { status: "published" } });
+            res.send(result);
+        });
+
+        // Admin: Unpublish a blog
+        app.patch('/api/blogs/:id/unpublish', verifyToken, verifyAdmin, async (req, res) => {
+            const result = await blogsCollection.updateOne({ _id: new ObjectId(req.params.id) }, { $set: { status: "draft" } });
+            res.send(result);
+        });
+
+        // Admin: Delete a blog
+        app.delete('/api/blogs/:id', verifyToken, verifyAdmin, async (req, res) => {
+            const result = await blogsCollection.deleteOne({ _id: new ObjectId(req.params.id) });
+            res.send(result);
+        });
+
+        // Public: Get all published blogs
+        app.get('/api/blogs', async (req, res) => {
+            const publishedBlogs = await blogsCollection.find({ status: "published" }).toArray();
+            res.send(publishedBlogs);
+        });
+
+        // ------------------ FUNDING ------------------
+
+        // User: Give a fund (you’ll integrate Stripe in frontend)
+        app.post('/api/funds', verifyToken, async (req, res) => {
+            const fund = req.body;
+            fund.userEmail = req.user.email;
+            fund.date = new Date();
+            const result = await fundsCollection.insertOne(fund);
+            res.send(result);
+        });
+
+        // Admin: View all fundings
+        app.get('/api/funds', verifyToken, verifyAdmin, async (req, res) => {
+            const funds = await fundsCollection.find().toArray();
+            res.send(funds);
+        });
 
 
 
